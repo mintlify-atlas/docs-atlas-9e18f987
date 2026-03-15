@@ -1,0 +1,94 @@
+{
+  "projectType": "api-service",
+  "projectName": "Personal Finance API",
+  "projectDescription": "A REST API built with Node.js and Express for managing income and expense transactions with financial statistics including balance, monthly summaries, and category breakdowns.",
+  "theme": "sequoia",
+  "primaryColor": "#2E7D32",
+  "lightColor": "#A5D6A7",
+  "darkColor": "#1B5E20",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "quickstart"]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": ["concepts/transactions", "concepts/categories", "concepts/statistics"]
+          },
+          {
+            "group": "Guides",
+            "pages": ["guides/filtering", "guides/error-handling"]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Transactions",
+            "pages": [
+              "api-reference/transactions/list",
+              "api-reference/transactions/get",
+              "api-reference/transactions/create",
+              "api-reference/transactions/update",
+              "api-reference/transactions/delete",
+              "api-reference/transactions/years"
+            ]
+          },
+          {
+            "group": "Statistics",
+            "pages": [
+              "api-reference/stats/balance",
+              "api-reference/stats/by-category",
+              "api-reference/stats/monthly",
+              "api-reference/stats/top-categories"
+            ]
+          },
+          {
+            "group": "Categories",
+            "pages": [
+              "api-reference/categories/list",
+              "api-reference/categories/get",
+              "api-reference/categories/create",
+              "api-reference/categories/update",
+              "api-reference/categories/delete"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Full CRUD for income and expense transactions",
+    "Filter transactions by type, category, month, and year",
+    "Balance calculation (total income minus total expenses)",
+    "Monthly summary with comparison to previous month and percentage change",
+    "Expense breakdown by category with percentage share",
+    "Top 5 spending categories ranked by total amount",
+    "Dynamic category management (create, update, delete)",
+    "Automatic UUID generation for transactions",
+    "Zod-based request validation with descriptive error messages",
+    "CORS support with configurable allowed origins"
+  ],
+  "publicApiSurface": [
+    "GET /api/transactions",
+    "GET /api/transactions/:id",
+    "GET /api/transactions/years",
+    "POST /api/transactions",
+    "PATCH /api/transactions/:id",
+    "DELETE /api/transactions/:id",
+    "GET /api/stats/balance",
+    "GET /api/stats/by-category",
+    "GET /api/stats/monthly",
+    "GET /api/stats/top-categories",
+    "GET /api/categories",
+    "GET /api/categories/:id",
+    "POST /api/categories",
+    "PUT /api/categories/:id",
+    "DELETE /api/categories/:id"
+  ]
+}
