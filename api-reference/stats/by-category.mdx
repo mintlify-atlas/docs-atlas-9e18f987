@@ -1,0 +1,68 @@
+---
+title: "Expenses by category"
+description: "Retrieve a breakdown of expenses grouped by category for a given period."
+---
+
+Returns the total expense amount and percentage share for every category that has at least one expense transaction matching the filters. Only expense transactions are included — income is not counted.
+
+## Endpoint
+
+```
+GET /api/stats/by-category
+```
+
+## Query parameters
+
+<ParamField query="month" type="integer">
+  Filter by month. Must be an integer between `1` (January) and `12` (December).
+</ParamField>
+
+<ParamField query="year" type="integer">
+  Filter by year. Must be within the range of years present in existing transactions.
+</ParamField>
+
+## Response
+
+Returns an array of category objects. Returns an empty array if no expense transactions match the filters.
+
+<ResponseField name="category" type="string" required>
+  Category name (e.g. `food`, `transport`, `entertainment`).
+</ResponseField>
+
+<ResponseField name="value" type="number" required>
+  Total amount spent in this category for the period.
+</ResponseField>
+
+<ResponseField name="percentage" type="number" required>
+  This category's share of total expenses, expressed as a percentage.
+</ResponseField>
+
+## Error responses
+
+| Status | Condition |
+|--------|-----------|
+| `400`  | `month` or `year` is not a numeric value |
+| `404`  | `month` is outside the range 1–12 |
+
+## Example
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url 'http://localhost:3000/api/stats/by-category?month=3&year=2024'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+[
+  { "category": "food", "value": 450.00, "percentage": 19.56 },
+  { "category": "transport", "value": 300.00, "percentage": 13.04 },
+  { "category": "entertainment", "value": 250.00, "percentage": 10.87 }
+]
+```
+
+</ResponseExample>

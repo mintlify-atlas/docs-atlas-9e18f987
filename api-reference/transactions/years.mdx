@@ -1,0 +1,43 @@
+---
+title: "List available years"
+description: "Retrieve the list of unique years that have at least one transaction record."
+---
+
+Returns an array of unique calendar years derived from all transaction dates, sorted in descending order. This is useful for populating year-filter dropdowns in a UI.
+
+## Endpoint
+
+```
+GET /api/transactions/years
+```
+
+## Parameters
+
+This endpoint takes no query or path parameters.
+
+## Response
+
+Returns an array of integers representing the distinct years present in the transactions data, sorted from most recent to oldest.
+
+<ResponseField name="(array item)" type="integer" required>
+  A 4-digit calendar year (e.g. `2024`).
+</ResponseField>
+
+## Example
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url 'http://localhost:3000/api/transactions/years'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+[2024, 2023, 2022]
+```
+
+</ResponseExample>

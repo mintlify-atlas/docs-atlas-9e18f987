@@ -1,0 +1,128 @@
+---
+title: "Monthly summary"
+description: "Retrieve a summary of income, expenses, and balance for the current period with an optional comparison to the previous month."
+---
+
+Returns income, expense, and balance totals for the requested period. When both `month` and `year` are provided, the response also includes the previous month's totals and the percentage change between the two periods.
+
+## Endpoint
+
+```
+GET /api/stats/monthly
+```
+
+## Query parameters
+
+<ParamField query="month" type="integer">
+  Filter by month. Must be an integer between `1` (January) and `12` (December).
+</ParamField>
+
+<ParamField query="year" type="integer">
+  Filter by year. Must be within the range of years present in existing transactions.
+</ParamField>
+
+<Tip>
+  Provide both `month` and `year` to enable comparison with the previous month. If either parameter is omitted, `previous` totals and `change` values are all returned as `null`.
+</Tip>
+
+## Response
+
+<ResponseField name="transactionsAmount" type="object" required>
+  Income, expense, and balance totals for the current and previous periods.
+  <Expandable title="properties">
+    <ResponseField name="current" type="object" required>
+      Totals for the requested period.
+      <Expandable title="properties">
+        <ResponseField name="income" type="number" required>
+          Total income for the current period.
+        </ResponseField>
+        <ResponseField name="expense" type="number" required>
+          Total expenses for the current period.
+        </ResponseField>
+        <ResponseField name="balance" type="number" required>
+          Net balance for the current period (`income − expense`).
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    <ResponseField name="previous" type="object" required>
+      Totals for the previous month. All fields are `null` when comparison data is unavailable.
+      <Expandable title="properties">
+        <ResponseField name="income" type="number | null" required>
+          Total income for the previous month, or `null` if unavailable.
+        </ResponseField>
+        <ResponseField name="expense" type="number | null" required>
+          Total expenses for the previous month, or `null` if unavailable.
+        </ResponseField>
+        <ResponseField name="balance" type="number | null" required>
+          Net balance for the previous month, or `null` if unavailable.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="change" type="object" required>
+  Percentage change between the current and previous month. All fields are `null` when comparison data is unavailable.
+  <Expandable title="properties">
+    <ResponseField name="income" type="number | null" required>
+      Percentage change in income. Positive means an increase; negative means a decrease.
+    </ResponseField>
+    <ResponseField name="expense" type="number | null" required>
+      Percentage change in expenses. Positive means an increase; negative means a decrease.
+    </ResponseField>
+    <ResponseField name="balance" type="number | null" required>
+      Percentage change in balance. Positive means an increase; negative means a decrease.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Error responses
+
+| Status | Condition |
+|--------|-----------|
+| `400`  | `month` or `year` is not a numeric value |
+| `404`  | `month` is outside the range 1–12 |
+
+## Examples
+
+<RequestExample>
+
+```bash With month and year
+curl --request GET \
+  --url 'http://localhost:3000/api/stats/monthly?month=3&year=2024'
+```
+
+```bash Without filters
+curl --request GET \
+  --url 'http://localhost:3000/api/stats/monthly'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200 (with month + year)
+{
+  "transactionsAmount": {
+    "current": { "income": 3000.00, "expense": 1500.00, "balance": 1500.00 },
+    "previous": { "income": 2800.00, "expense": 1200.00, "balance": 1600.00 }
+  },
+  "change": {
+    "income": 7.14,
+    "expense": 25.00,
+    "balance": -6.25
+  }
+}
+```
+
+```json 200 (without filters)
+{
+  "transactionsAmount": {
+    "current": { "income": 3000.00, "expense": 1500.00, "balance": 1500.00 },
+    "previous": { "income": null, "expense": null, "balance": null }
+  },
+  "change": { "income": null, "expense": null, "balance": null }
+}
+```
+
+</ResponseExample>

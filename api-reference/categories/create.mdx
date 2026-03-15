@@ -1,0 +1,88 @@
+---
+title: "Create category"
+description: "Create a new transaction category."
+---
+
+Creates a new category that can be assigned to transactions.
+
+<Note>
+  Category names are matched case-insensitively. Attempting to create a category named `Food` when `food` already exists returns a `409` error.
+</Note>
+
+## Request
+
+```bash
+POST /api/categories
+```
+
+### Body parameters
+
+<ParamField body="name" type="string" required>
+  The name for the new category. Must be unique (case-insensitive).
+</ParamField>
+
+## Response
+
+On success, returns `201` with the created category wrapped in a `data` object.
+
+<ResponseField name="data" type="object">
+  <Expandable title="properties">
+    <ResponseField name="id" type="string">
+      Unique identifier assigned to the new category.
+    </ResponseField>
+    <ResponseField name="name" type="string">
+      The name of the created category.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Errors
+
+| Status | Description |
+| ------ | ----------- |
+| `400`  | Request body failed validation. The response uses a `message` key (not `error`). |
+| `409`  | A category with the same name already exists (case-insensitive match). |
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api.example.com/api/categories \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "name": "savings"
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "data": {
+    "id": "9",
+    "name": "savings"
+  }
+}
+```
+
+```json 400
+{
+  "message": [
+    {
+      "code": "invalid_type",
+      "message": "Expected string, received undefined",
+      "path": ["name"]
+    }
+  ]
+}
+```
+
+```json 409
+{
+  "error": "The category already exists"
+}
+```
+
+</ResponseExample>

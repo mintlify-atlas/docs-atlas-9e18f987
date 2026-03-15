@@ -1,0 +1,69 @@
+---
+title: "Delete transaction"
+description: "Permanently delete a transaction by its UUID."
+---
+
+Permanently removes a transaction from the database. This action cannot be undone.
+
+<Warning>
+  Deletion is permanent. There is no way to recover a deleted transaction.
+</Warning>
+
+## Endpoint
+
+```
+DELETE /api/transactions/:id
+```
+
+## Path parameters
+
+<ParamField path="id" type="string" required>
+  The UUID of the transaction to delete.
+</ParamField>
+
+## Response
+
+Returns a confirmation message with status `200` on success.
+
+<Note>
+  The success response uses the `error` key in its JSON body. This is a quirk of the current API implementation and does not indicate a failure.
+</Note>
+
+```json 200
+{
+  "error": "Transaction deleted done"
+}
+```
+
+## Error responses
+
+| Status | Condition |
+|--------|-----------|
+| `404`  | No transaction exists with the given `id` |
+
+```json 404
+{
+  "error": "Transaction not found"
+}
+```
+
+## Example
+
+<RequestExample>
+
+```bash cURL
+curl --request DELETE \
+  --url 'http://localhost:3000/api/transactions/47047f7b-824b-4eb1-b41f-caaba7950d8e'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "error": "Transaction deleted done"
+}
+```
+
+</ResponseExample>

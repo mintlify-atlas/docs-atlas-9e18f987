@@ -1,80 +1,160 @@
 ---
 title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+description: "Get the Personal Finance API running locally and make your first request in under five minutes."
 ---
 
-## Get started in three steps
+## Prerequisites
 
-Get your documentation site running locally and make your first customization.
+- Node.js 18 or later
+- npm 9 or later
 
-### Step 1: Set up your local environment
+<Note>
+  Check your versions with `node --version` and `npm --version` before proceeding.
+</Note>
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+## Setup
 
-### Step 2: Deploy your changes
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/your-org/expense-tracker.git
+    cd expense-tracker
+    ```
+  </Step>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+  <Step title="Install dependencies">
+    ```bash
+    npm install
+    ```
+  </Step>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+  <Step title="Create the environment file">
+    Create a `.env` file in the project root:
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    ```bash .env
+    PORT=3000
+    CORS_ORIGIN=http://localhost:3000
+    ```
 
-### Step 3: Go live
+    <Note>
+      `CORS_ORIGIN` accepts a comma-separated list of origins if you need to allow multiple clients, for example `http://localhost:3000,http://localhost:5173`.
+    </Note>
+  </Step>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+  <Step title="Start the development server">
+    ```bash
+    npm run dev
+    ```
+
+    The server starts with `--watch` enabled, so it restarts automatically when you save changes. You should see:
+
+    ```
+    Servidor ejecutándose en puerto 3000
+    ```
+  </Step>
+</Steps>
+
+## Make your first request
+
+With the server running, create a transaction and then retrieve the full list.
+
+### Create a transaction
+
+<CodeGroup>
+
+```bash cURL
+curl --request POST \
+  --url http://localhost:3000/api/transactions \
+  --header "Content-Type: application/json" \
+  --data '{
+    "type": "income",
+    "amount": 2500,
+    "category": "salary",
+    "description": "Monthly salary",
+    "date": "2024-11-15"
+  }'
+```
+
+```javascript JavaScript
+const response = await fetch("http://localhost:3000/api/transactions", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    type: "income",
+    amount: 2500,
+    category: "salary",
+    description: "Monthly salary",
+    date: "2024-11-15",
+  }),
+});
+
+const transaction = await response.json();
+console.log(transaction);
+```
+
+</CodeGroup>
+
+A successful request returns the created transaction:
+
+```json
+{
+  "id": "47047f7b-824b-4eb1-b41f-caaba7950d8e",
+  "type": "income",
+  "amount": 2500,
+  "category": "salary",
+  "description": "Monthly salary",
+  "date": "2024-11-15"
+}
+```
+
+### List all transactions
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url http://localhost:3000/api/transactions
+```
+
+```javascript JavaScript
+const response = await fetch("http://localhost:3000/api/transactions");
+const transactions = await response.json();
+console.log(transactions);
+```
+
+</CodeGroup>
+
+<Tip>
+  If you omit `date` when creating a transaction, the API defaults to today's date in `YYYY-MM-DD` format.
+</Tip>
+
+## Transaction fields
+
+| Field         | Type                       | Required | Description                                      |
+| ------------- | -------------------------- | -------- | ------------------------------------------------ |
+| `type`        | `"income"` \| `"expense"`  | Yes      | Whether the transaction is income or an expense. |
+| `amount`      | number (min: 1)            | Yes      | Transaction amount in your local currency.       |
+| `category`    | string                     | Yes      | One of the supported category names (see below). |
+| `description` | string                     | Yes      | Free-text description of the transaction.        |
+| `date`        | string (`YYYY-MM-DD`)      | No       | Defaults to today if not provided.               |
+
+### Supported categories
+
+`food`, `transport`, `entertainment`, `utilities`, `health`, `shopping`, `salary`, `other`
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Transactions API" icon="arrow-right-arrow-left" href="/api-reference/transactions">
+    Full reference for creating, listing, updating, and deleting transactions.
+  </Card>
+  <Card title="Statistics API" icon="chart-bar" href="/api-reference/stats">
+    Aggregate spending summaries and category breakdowns.
+  </Card>
+  <Card title="Categories API" icon="tag" href="/api-reference/categories">
+    Retrieve the list of available transaction categories.
+  </Card>
+  <Card title="Error handling" icon="triangle-exclamation" href="/guides/error-handling">
+    Understand error codes and how to handle them in your client.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

@@ -1,0 +1,89 @@
+---
+title: "Update category"
+description: "Rename an existing category by its ID."
+---
+
+Updates the name of an existing category.
+
+<Warning>
+  Renaming a category automatically updates **all transactions** that reference the old category name. This operation cannot be undone.
+</Warning>
+
+## Request
+
+```bash
+PUT /api/categories/:id
+```
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The unique identifier of the category to update.
+</ParamField>
+
+### Body parameters
+
+<ParamField body="name" type="string" required>
+  The new name for the category.
+</ParamField>
+
+## Response
+
+Returns the updated category object.
+
+<ResponseField name="id" type="string">
+  Unique identifier of the category.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  The updated category name.
+</ResponseField>
+
+## Errors
+
+| Status | Description |
+| ------ | ----------- |
+| `400`  | Request body failed validation. |
+| `404`  | No category exists with the given ID. |
+
+<RequestExample>
+
+```bash cURL
+curl --request PUT \
+  --url https://api.example.com/api/categories/8 \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "name": "miscellaneous"
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "id": "8",
+  "name": "miscellaneous"
+}
+```
+
+```json 400
+{
+  "error": [
+    {
+      "code": "invalid_type",
+      "message": "Expected string, received undefined",
+      "path": ["name"]
+    }
+  ]
+}
+```
+
+```json 404
+{
+  "error": "Category not found"
+}
+```
+
+</ResponseExample>

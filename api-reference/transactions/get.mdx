@@ -1,0 +1,84 @@
+---
+title: "Get transaction"
+description: "Retrieve a single transaction by its UUID."
+---
+
+Returns a single transaction object identified by its unique ID.
+
+## Endpoint
+
+```
+GET /api/transactions/:id
+```
+
+## Path parameters
+
+<ParamField path="id" type="string" required>
+  The UUID of the transaction to retrieve.
+</ParamField>
+
+## Response
+
+Returns the matching transaction object.
+
+<ResponseField name="id" type="string" required>
+  Unique identifier for the transaction (UUID v4).
+</ResponseField>
+
+<ResponseField name="type" type="string" required>
+  Transaction type. Either `income` or `expense`.
+</ResponseField>
+
+<ResponseField name="amount" type="number" required>
+  Transaction amount. Always a positive number greater than or equal to 1.
+</ResponseField>
+
+<ResponseField name="category" type="string" required>
+  Category name. One of: `food`, `transport`, `entertainment`, `utilities`, `health`, `shopping`, `salary`, `other`.
+</ResponseField>
+
+<ResponseField name="description" type="string" required>
+  Human-readable description of the transaction.
+</ResponseField>
+
+<ResponseField name="date" type="string" required>
+  ISO 8601 date string (e.g. `2024-11-15`).
+</ResponseField>
+
+## Error responses
+
+| Status | Condition |
+|--------|-----------|
+| `404`  | No transaction exists with the given `id` |
+
+```json 404
+{
+  "error": "Transaction not found"
+}
+```
+
+## Example
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url 'http://localhost:3000/api/transactions/47047f7b-824b-4eb1-b41f-caaba7950d8e'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "id": "47047f7b-824b-4eb1-b41f-caaba7950d8e",
+  "type": "income",
+  "amount": 2500,
+  "category": "salary",
+  "description": "Monthly salary",
+  "date": "2024-11-15"
+}
+```
+
+</ResponseExample>

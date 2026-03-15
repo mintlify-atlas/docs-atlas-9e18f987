@@ -1,0 +1,177 @@
+---
+title: "Filtering transactions"
+description: "Use query parameters to filter transactions and statistics by type, category, month, and year."
+---
+
+The Personal Finance API supports four query parameters for narrowing results. You can apply them individually or combine them to retrieve exactly the data you need. Filters are available on the list transactions endpoint and all statistics endpoints.
+
+## Filter parameters
+
+| Parameter  | Type    | Accepted values                          | Case-sensitive |
+| ---------- | ------- | ---------------------------------------- | -------------- |
+| `type`     | string  | `income`, `expense`                      | No             |
+| `category` | string  | Any existing category name               | No             |
+| `month`    | integer | `1`–`12`                                 | —              |
+| `year`     | integer | Any year present in your transaction data | —             |
+
+## Endpoint support
+
+Not every endpoint accepts every filter. The table below shows which parameters apply where.
+
+| Endpoint                      | `type` | `category` | `month` | `year` |
+| ----------------------------- | :----: | :--------: | :-----: | :----: |
+| `GET /api/transactions`       | ✓      | ✓          | ✓       | ✓      |
+| `GET /api/stats/balance`      |        |            | ✓       | ✓      |
+| `GET /api/stats/by-category`  |        |            | ✓       | ✓      |
+| `GET /api/stats/monthly`      |        |            | ✓       | ✓      |
+| `GET /api/stats/top-categories` |      |            | ✓       | ✓      |
+
+<Note>
+  The `type` and `category` filters are only available on `GET /api/transactions`. Statistics endpoints accept only `month` and `year`.
+</Note>
+
+## How each filter works
+
+### type
+
+The `type` filter restricts results to either income or expense transactions. The value is matched case-insensitively, so `expense`, `Expense`, and `EXPENSE` all produce the same result.
+
+Accepted values: `income`, `expense`.
+
+Any other value returns `HTTP 404` with `{ "error": "Type not found" }`.
+
+### category
+
+The `category` filter restricts results to transactions belonging to a specific category. The value is matched case-insensitively against the list of existing category names.
+
+For example, `?category=food`, `?category=Food`, and `?category=FOOD` all return the same transactions.
+
+If the value does not match any existing category name, the API returns `HTTP 404` with `{ "error": "Category not found" }`.
+
+<Tip>
+  Use `GET /api/categories` to retrieve the full list of valid category names before filtering.
+</Tip>
+
+### month
+
+The `month` filter restricts results to transactions from a specific calendar month. The value must be an integer between `1` (January) and `12` (December).
+
+- Non-numeric values return `HTTP 400` with `{ "error": "The month must be a number" }`.
+- Values outside the `1`–`12` range return `HTTP 404` with `{ "error": "Invalid month. Range: 1–12" }`.
+
+### year
+
+The `year` filter restricts results to transactions from a specific year. The value must be an integer that falls within the range of years present in your transaction data.
+
+- Non-numeric values return `HTTP 400` with `{ "error": "The year must be a number" }`.
+- Values outside the available year range return `HTTP 400` with `{ "error": "Invalid year. Available range: {yearMin}–{yearMax}" }`.
+
+<Warning>
+  The valid year range is determined dynamically from your transaction data, not from a fixed set of years. If your earliest transaction is from 2023, requesting `?year=2020` returns an error.
+</Warning>
+
+## Response sort order
+
+All transaction results are returned sorted by `date` in descending order — most recent transactions appear first. This applies regardless of which filters you use.
+
+## Examples
+
+<Tabs>
+  <Tab title="Filter by type">
+    Retrieve all expense transactions:
+
+    ```bash
+    curl https://your-api.com/api/transactions?type=expense
+    ```
+
+    Retrieve all income transactions:
+
+    ```bash
+    curl https://your-api.com/api/transactions?type=income
+    ```
+  </Tab>
+
+  <Tab title="Filter by category">
+    Retrieve all transactions in the food category:
+
+    ```bash
+    curl https://your-api.com/api/transactions?category=food
+    ```
+
+    Category matching is case-insensitive:
+
+    ```bash
+    curl "https://your-api.com/api/transactions?category=Food"
+    ```
+  </Tab>
+
+  <Tab title="Filter by month">
+    Retrieve all transactions from November:
+
+    ```bash
+    curl https://your-api.com/api/transactions?month=11
+    ```
+  </Tab>
+
+  <Tab title="Filter by year">
+    Retrieve all transactions from 2024:
+
+    ```bash
+    curl https://your-api.com/api/transactions?year=2024
+    ```
+  </Tab>
+
+  <Tab title="Combine filters">
+    Retrieve food expenses from November:
+
+    ```bash
+    curl "https://your-api.com/api/transactions?category=food&type=expense&month=11"
+    ```
+
+    Retrieve all transactions from November 2024:
+
+    ```bash
+    curl "https://your-api.com/api/transactions?month=11&year=2024"
+    ```
+
+    Get balance stats for November 2024:
+
+    ```bash
+    curl "https://your-api.com/api/stats/balance?month=11&year=2024"
+    ```
+
+    Get category breakdown for a specific month and year:
+
+    ```bash
+    curl "https://your-api.com/api/stats/by-category?month=11&year=2024"
+    ```
+  </Tab>
+</Tabs>
+
+## Combining multiple filters
+
+All filters on the same request are applied together with AND logic — a transaction must satisfy every filter condition to appear in the results.
+
+For example, `?category=food&type=expense&month=11&year=2024` returns only transactions that are:
+
+- categorized as `food`, **and**
+- of type `expense`, **and**
+- from November, **and**
+- from the year 2024.
+
+Filters that receive no value are ignored — omitting a parameter is the same as not filtering by it at all.
+
+<CardGroup cols={2}>
+  <Card title="List transactions" icon="list" href="/api-reference/transactions/list">
+    Full reference for `GET /api/transactions` including all query parameters.
+  </Card>
+  <Card title="Statistics" icon="chart-bar" href="/concepts/statistics">
+    Learn how transaction data is aggregated into balance and category reports.
+  </Card>
+  <Card title="Error handling" icon="triangle-alert" href="/guides/error-handling">
+    See the full list of error responses returned when a filter value is invalid.
+  </Card>
+  <Card title="Categories" icon="tags" href="/concepts/categories">
+    Browse the available category names you can use with the category filter.
+  </Card>
+</CardGroup>

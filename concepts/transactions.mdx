@@ -1,0 +1,86 @@
+---
+title: "Transactions"
+description: "The core data model for recording income and expenses in Personal Finance API."
+---
+
+A transaction represents a single financial event — money coming in or going out. Every transaction has a type, an amount, a category, a description, and a date. Transactions are the foundation of everything else in the API: statistics are computed from them, and categories organize them.
+
+## Data model
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string (UUID) | Auto-generated | Unique identifier. Set by the API; cannot be changed after creation. |
+| `type` | `"income"` \| `"expense"` | Yes | Whether the transaction represents money received or money spent. |
+| `amount` | number | Yes | Transaction amount. Must be at least `1`. |
+| `category` | string | Yes | The category name this transaction belongs to. Must match a valid category. |
+| `description` | string | Yes | Free-text description of the transaction. |
+| `date` | string (`YYYY-MM-DD`) | No | The date of the transaction. Defaults to today if omitted. |
+
+## Transaction types
+
+Every transaction is classified as one of two types:
+
+- **`income`** — money received, such as a salary payment, freelance invoice, or refund.
+- **`expense`** — money spent, such as a grocery purchase, utility bill, or subscription.
+
+<Note>
+  The `type` field is case-insensitive on input. The API normalizes it to lowercase before storing. Filtering by type is also case-insensitive.
+</Note>
+
+## Field constraints
+
+### Amount
+
+The `amount` field must be a number greater than or equal to `1`. Fractional values are accepted (for example, `4.99`). Zero and negative amounts are rejected with a validation error.
+
+### Category
+
+The `category` field must match the name of an existing category exactly (after lowercasing). If you submit a category name that does not exist, the request is rejected. Use the [Categories API](/api-reference/categories/list) to retrieve the list of valid names.
+
+<Tip>
+  Category matching is case-insensitive. Submitting `"Food"` or `"FOOD"` is treated the same as `"food"`.
+</Tip>
+
+### Date
+
+Dates must be provided as an ISO 8601 date string in `YYYY-MM-DD` format. If you omit the `date` field, the API defaults to the current date at the moment the transaction is created.
+
+## ID generation
+
+The `id` field is assigned automatically using `crypto.randomUUID()`. This produces a version 4 UUID such as `47047f7b-824b-4eb1-b41f-caaba7950d8e`. You do not need to provide an ID when creating a transaction, and you cannot change it via the update endpoint.
+
+<Warning>
+  The `id` field is immutable. Sending an `id` in the request body of an update (`PATCH /api/transactions/:id`) has no effect — the stored ID is always preserved.
+</Warning>
+
+## Example transaction
+
+```json
+{
+  "id": "47047f7b-824b-4eb1-b41f-caaba7950d8e",
+  "type": "expense",
+  "amount": 45.50,
+  "category": "food",
+  "description": "Weekly grocery run",
+  "date": "2024-11-15"
+}
+```
+
+## Sorting
+
+When you retrieve transactions, the API returns them sorted by `date` in descending order — most recent first.
+
+<CardGroup cols={2}>
+  <Card title="Categories" icon="tags" href="/concepts/categories">
+    Learn how categories are defined and how they link to transactions.
+  </Card>
+  <Card title="Statistics" icon="chart-bar" href="/concepts/statistics">
+    See how transactions are aggregated into balance and category reports.
+  </Card>
+  <Card title="Create a transaction" icon="plus" href="/api-reference/transactions/create">
+    API reference for the POST /api/transactions endpoint.
+  </Card>
+  <Card title="List transactions" icon="list" href="/api-reference/transactions/list">
+    API reference for filtering and retrieving transactions.
+  </Card>
+</CardGroup>

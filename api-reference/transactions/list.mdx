@@ -1,0 +1,103 @@
+---
+title: "List transactions"
+description: "Retrieve a list of all transactions, with optional filters for type, category, month, and year."
+---
+
+Returns an array of transaction objects sorted by date descending. Use query parameters to filter results by type, category, month, or year.
+
+## Endpoint
+
+```
+GET /api/transactions
+```
+
+## Query parameters
+
+<ParamField query="type" type="string">
+  Filter by transaction type. Must be `income` or `expense`.
+</ParamField>
+
+<ParamField query="category" type="string">
+  Filter by category name. Must be one of: `food`, `transport`, `entertainment`, `utilities`, `health`, `shopping`, `salary`, `other`.
+</ParamField>
+
+<ParamField query="month" type="integer">
+  Filter by month. Must be an integer between `1` (January) and `12` (December).
+</ParamField>
+
+<ParamField query="year" type="integer">
+  Filter by year. Must be a valid 4-digit year integer.
+</ParamField>
+
+## Response
+
+Returns an array of transaction objects sorted by date descending.
+
+<ResponseField name="id" type="string" required>
+  Unique identifier for the transaction (UUID v4).
+</ResponseField>
+
+<ResponseField name="type" type="string" required>
+  Transaction type. Either `income` or `expense`.
+</ResponseField>
+
+<ResponseField name="amount" type="number" required>
+  Transaction amount. Always a positive number greater than or equal to 1.
+</ResponseField>
+
+<ResponseField name="category" type="string" required>
+  Category name. One of: `food`, `transport`, `entertainment`, `utilities`, `health`, `shopping`, `salary`, `other`.
+</ResponseField>
+
+<ResponseField name="description" type="string" required>
+  Human-readable description of the transaction.
+</ResponseField>
+
+<ResponseField name="date" type="string" required>
+  ISO 8601 date string (e.g. `2024-11-15`).
+</ResponseField>
+
+## Error responses
+
+| Status | Condition |
+|--------|-----------|
+| `404`  | `type` query parameter is not `income` or `expense` |
+| `404`  | `category` query parameter does not match a known category |
+| `400`  | `month` query parameter is outside the range 1–12 |
+| `400`  | `year` query parameter is out of the valid range |
+
+## Example
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url 'http://localhost:3000/api/transactions?type=income&month=11&year=2024'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+[
+  {
+    "id": "47047f7b-824b-4eb1-b41f-caaba7950d8e",
+    "type": "income",
+    "amount": 2500,
+    "category": "salary",
+    "description": "Monthly salary",
+    "date": "2024-11-15"
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "type": "income",
+    "amount": 350,
+    "category": "other",
+    "description": "Freelance payment",
+    "date": "2024-11-03"
+  }
+]
+```
+
+</ResponseExample>

@@ -1,0 +1,163 @@
+---
+title: "Statistics"
+description: "Aggregated financial reports: balance totals, category breakdowns, monthly comparisons, and top spenders."
+---
+
+The statistics endpoints aggregate your transaction data into financial reports. All four endpoints accept optional `month` and `year` query parameters to scope results to a specific period. When no filters are provided, the endpoints compute across all available transactions.
+
+## Balance
+
+`GET /api/stats/balance`
+
+Returns total income, total expenses, and the net balance for the requested period.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `income` | number | Sum of all income transactions. |
+| `expense` | number | Sum of all expense transactions. |
+| `balance` | number | `income` minus `expense`. Positive means a surplus; negative means a deficit. |
+
+### Example response
+
+```json
+{
+  "income": 5000,
+  "expense": 2300,
+  "balance": 2700
+}
+```
+
+## By category
+
+`GET /api/stats/by-category`
+
+Breaks down spending by category. Each entry shows the absolute total for that category and its share of total spending as a percentage.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `category` | string | Category name. |
+| `value` | number | Total amount of expenses in this category for the period. |
+| `percentage` | number | This category's share of total expenses, expressed as a percentage. |
+
+### Example response
+
+```json
+[
+  { "category": "food", "value": 450, "percentage": 19.5 },
+  { "category": "transport", "value": 300, "percentage": 13.0 },
+  { "category": "utilities", "value": 200, "percentage": 8.7 }
+]
+```
+
+<Note>
+  Only categories with at least one expense transaction in the selected period appear in the response. Categories with a zero balance are omitted.
+</Note>
+
+## Monthly summary
+
+`GET /api/stats/monthly`
+
+Returns totals for the current period alongside totals for the previous month, plus the percentage change for each metric. This lets you see at a glance whether your income, expenses, and balance improved or worsened compared to last month.
+
+### Response shape
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `transactionsAmount.current` | object | Income, expense, and balance for the current period. |
+| `transactionsAmount.previous` | object | Income, expense, and balance for the previous month. |
+| `change.income` | number | Percentage change in income vs the previous month. |
+| `change.expense` | number | Percentage change in expenses vs the previous month. |
+| `change.balance` | number | Percentage change in balance vs the previous month. |
+
+### Understanding the `change` object
+
+Each value in `change` is a percentage difference relative to the previous month:
+
+- **Positive value** — the metric increased compared to last month. For example, `change.income: 7.14` means income rose by 7.14%.
+- **Negative value** — the metric decreased compared to last month. For example, `change.balance: -6.25` means the net balance fell by 6.25%.
+
+<Tip>
+  A negative `change.expense` is a good sign — it means you spent less than the previous month.
+</Tip>
+
+### Example response
+
+```json
+{
+  "transactionsAmount": {
+    "current": {
+      "income": 3000,
+      "expense": 1500,
+      "balance": 1500
+    },
+    "previous": {
+      "income": 2800,
+      "expense": 1200,
+      "balance": 1600
+    }
+  },
+  "change": {
+    "income": 7.14,
+    "expense": 25.0,
+    "balance": -6.25
+  }
+}
+```
+
+## Top categories
+
+`GET /api/stats/top-categories`
+
+Returns the five categories with the highest total expense value for the selected period, sorted in descending order. The response shape matches the by-category endpoint.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `category` | string | Category name. |
+| `value` | number | Total amount of expenses in this category. |
+| `percentage` | number | This category's share of total expenses. |
+
+### Example response
+
+```json
+[
+  { "category": "food", "value": 450, "percentage": 19.5 },
+  { "category": "transport", "value": 300, "percentage": 13.0 },
+  { "category": "shopping", "value": 280, "percentage": 12.2 },
+  { "category": "utilities", "value": 200, "percentage": 8.7 },
+  { "category": "health", "value": 150, "percentage": 6.5 }
+]
+```
+
+<Note>
+  If fewer than five categories have expenses in the selected period, the response contains only those that do.
+</Note>
+
+## Filtering by period
+
+All four endpoints accept these optional query parameters:
+
+| Parameter | Format | Example | Description |
+| --- | --- | --- | --- |
+| `month` | integer (1–12) | `?month=11` | Restrict results to a specific month. |
+| `year` | integer | `?year=2024` | Restrict results to a specific year. |
+
+You can combine both parameters to target a specific month within a specific year:
+
+```bash
+GET /api/stats/balance?month=11&year=2024
+```
+
+<CardGroup cols={2}>
+  <Card title="Transactions" icon="arrow-right-arrow-left" href="/concepts/transactions">
+    Understand the data that powers these statistics.
+  </Card>
+  <Card title="Categories" icon="tags" href="/concepts/categories">
+    Learn how category names are managed.
+  </Card>
+  <Card title="Balance endpoint" icon="scale-balanced" href="/api-reference/stats/balance">
+    Full API reference for GET /api/stats/balance.
+  </Card>
+  <Card title="Monthly summary endpoint" icon="calendar" href="/api-reference/stats/monthly">
+    Full API reference for GET /api/stats/monthly.
+  </Card>
+</CardGroup>

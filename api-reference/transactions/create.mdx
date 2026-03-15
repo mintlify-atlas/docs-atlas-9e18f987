@@ -1,0 +1,118 @@
+---
+title: "Create transaction"
+description: "Create a new transaction record."
+---
+
+Creates a new transaction and returns the created object with an auto-generated UUID. Field values for `type` and `category` are normalized to lowercase before validation.
+
+## Endpoint
+
+```
+POST /api/transactions
+```
+
+## Request body
+
+<ParamField body="type" type="string" required>
+  Transaction type. Must be `income` or `expense` (case-insensitive).
+</ParamField>
+
+<ParamField body="amount" type="number" required>
+  Transaction amount. Must be a number greater than or equal to `1`.
+</ParamField>
+
+<ParamField body="category" type="string" required>
+  Category name (case-insensitive). Must be one of: `food`, `transport`, `entertainment`, `utilities`, `health`, `shopping`, `salary`, `other`.
+</ParamField>
+
+<ParamField body="description" type="string" required>
+  Human-readable description of the transaction.
+</ParamField>
+
+<ParamField body="date" type="string">
+  ISO 8601 date string (e.g. `2024-11-15`). Defaults to today's date if omitted.
+</ParamField>
+
+## Response
+
+Returns the newly created transaction object with status `201`.
+
+<ResponseField name="id" type="string" required>
+  Auto-generated UUID v4 assigned to the new transaction.
+</ResponseField>
+
+<ResponseField name="type" type="string" required>
+  Transaction type, normalized to lowercase.
+</ResponseField>
+
+<ResponseField name="amount" type="number" required>
+  Transaction amount.
+</ResponseField>
+
+<ResponseField name="category" type="string" required>
+  Category name, normalized to lowercase.
+</ResponseField>
+
+<ResponseField name="description" type="string" required>
+  Transaction description.
+</ResponseField>
+
+<ResponseField name="date" type="string" required>
+  ISO 8601 date string.
+</ResponseField>
+
+## Error responses
+
+| Status | Condition |
+|--------|-----------|
+| `400`  | Request body fails Zod schema validation |
+
+The `400` response body contains a Zod error array:
+
+```json 400
+{
+  "error": [
+    {
+      "code": "invalid_literal",
+      "expected": "income",
+      "received": "gift",
+      "path": ["type"],
+      "message": "Invalid literal value, expected \"income\""
+    }
+  ]
+}
+```
+
+## Example
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url 'http://localhost:3000/api/transactions' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "type": "income",
+    "amount": 2500,
+    "category": "salary",
+    "description": "Monthly salary",
+    "date": "2024-11-15"
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "id": "47047f7b-824b-4eb1-b41f-caaba7950d8e",
+  "type": "income",
+  "amount": 2500,
+  "category": "salary",
+  "description": "Monthly salary",
+  "date": "2024-11-15"
+}
+```
+
+</ResponseExample>

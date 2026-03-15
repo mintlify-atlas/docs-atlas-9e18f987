@@ -1,0 +1,96 @@
+---
+title: "Categories"
+description: "How categories organize transactions and what happens when you create, rename, or delete them."
+---
+
+Categories are labels that group transactions by purpose. Every transaction must belong to exactly one category. Categories keep your financial data organized and power the statistics endpoints that break down spending by category.
+
+## Built-in categories
+
+The API ships with eight default categories:
+
+| ID | Name |
+| --- | --- |
+| `1` | `food` |
+| `2` | `transport` |
+| `3` | `entertainment` |
+| `4` | `utilities` |
+| `5` | `health` |
+| `6` | `shopping` |
+| `7` | `salary` |
+| `8` | `other` |
+
+<Note>
+  Built-in categories behave the same as custom categories. You can rename or delete them, subject to the same rules that apply to all categories.
+</Note>
+
+## How categories link to transactions
+
+Transactions reference a category by **name**, not by ID. When you create or update a transaction, you supply the category name as a string (for example, `"food"`). The API matches that value case-insensitively against the list of existing category names.
+
+This means:
+
+- Submitting `"Food"`, `"FOOD"`, or `"food"` all resolve to the same category.
+- If the name you provide does not match any existing category, the request is rejected with a validation error.
+
+## Category lifecycle
+
+### Creating a category
+
+You can add a custom category at any time. Category names must be unique. If you try to create a category with a name that already exists, the API returns `false` and does not create a duplicate.
+
+### Renaming a category
+
+When you update a category's name, the change **cascades automatically** to every transaction that used the old name. You do not need to update individual transactions.
+
+<Tip>
+  Renaming is safe to use in production. The API updates all affected transactions atomically before returning the response.
+</Tip>
+
+### Deleting a category
+
+You can only delete a category if no transactions are currently using it. The delete endpoint checks two conditions before removing a category:
+
+| Condition | Field in response | Behavior |
+| --- | --- | --- |
+| Category exists | `isExists` | If `false`, nothing to delete. |
+| Category is in use | `isUsed` | If `true`, deletion is blocked. |
+
+<Warning>
+  Attempting to delete a category that has associated transactions returns **HTTP 409 Conflict**. Reassign or delete those transactions first, then retry the deletion.
+</Warning>
+
+## Example: renaming a category
+
+Suppose you rename `"food"` to `"groceries"`.
+
+Before the rename, transactions look like this:
+
+```json
+{ "id": "abc", "category": "food", "amount": 45.50 }
+{ "id": "def", "category": "food", "amount": 12.00 }
+```
+
+After the rename, both transactions are updated automatically:
+
+```json
+{ "id": "abc", "category": "groceries", "amount": 45.50 }
+{ "id": "def", "category": "groceries", "amount": 12.00 }
+```
+
+Any future transactions must use `"groceries"` — `"food"` is no longer a valid category name.
+
+<CardGroup cols={2}>
+  <Card title="Transactions" icon="arrow-right-arrow-left" href="/concepts/transactions">
+    See how the category field works in the transaction data model.
+  </Card>
+  <Card title="Statistics" icon="chart-bar" href="/concepts/statistics">
+    See how category data feeds into spending breakdowns.
+  </Card>
+  <Card title="List categories" icon="list" href="/api-reference/categories/list">
+    API reference for retrieving all categories.
+  </Card>
+  <Card title="Delete a category" icon="trash" href="/api-reference/categories/delete">
+    API reference for the DELETE /api/categories/:id endpoint.
+  </Card>
+</CardGroup>

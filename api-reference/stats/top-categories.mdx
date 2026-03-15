@@ -1,0 +1,70 @@
+---
+title: "Top spending categories"
+description: "Retrieve the top 5 expense categories ranked by total amount spent for a given period."
+---
+
+Returns up to 5 expense categories sorted by total value in descending order. Use the `month` and `year` parameters to scope the result to a specific period.
+
+## Endpoint
+
+```
+GET /api/stats/top-categories
+```
+
+## Query parameters
+
+<ParamField query="month" type="integer">
+  Filter by month. Must be an integer between `1` (January) and `12` (December).
+</ParamField>
+
+<ParamField query="year" type="integer">
+  Filter by year. Must be within the range of years present in existing transactions.
+</ParamField>
+
+## Response
+
+Returns an array of up to 5 category objects sorted by `value` descending. Returns an empty array if no expense transactions match the filters.
+
+<ResponseField name="category" type="string" required>
+  Category name (e.g. `food`, `transport`, `health`).
+</ResponseField>
+
+<ResponseField name="value" type="number" required>
+  Total amount spent in this category for the period.
+</ResponseField>
+
+<ResponseField name="percentage" type="number" required>
+  This category's share of total expenses, expressed as a percentage.
+</ResponseField>
+
+## Error responses
+
+| Status | Condition |
+|--------|-----------|
+| `400`  | `month` or `year` is not a numeric value |
+| `404`  | `month` is outside the range 1–12 |
+
+## Example
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url 'http://localhost:3000/api/stats/top-categories?month=3&year=2024'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+[
+  { "category": "food", "value": 1200.00, "percentage": 28.5 },
+  { "category": "transport", "value": 800.00, "percentage": 19.0 },
+  { "category": "health", "value": 600.00, "percentage": 14.3 },
+  { "category": "shopping", "value": 500.00, "percentage": 11.9 },
+  { "category": "entertainment", "value": 450.00, "percentage": 10.7 }
+]
+```
+
+</ResponseExample>

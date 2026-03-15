@@ -1,0 +1,52 @@
+---
+title: "List categories"
+description: "Retrieve all available transaction categories."
+---
+
+Returns the full list of categories. Categories are used to classify transactions. The API ships with 8 built-in categories that cannot be removed while transactions reference them.
+
+## Request
+
+```bash
+GET /api/categories
+```
+
+This endpoint accepts no parameters.
+
+## Response
+
+Returns an array of category objects.
+
+<ResponseField name="id" type="string">
+  Unique identifier for the category.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Human-readable category name.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url https://api.example.com/api/categories
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+[
+  { "id": "1", "name": "food" },
+  { "id": "2", "name": "transport" },
+  { "id": "3", "name": "entertainment" },
+  { "id": "4", "name": "utilities" },
+  { "id": "5", "name": "health" },
+  { "id": "6", "name": "shopping" },
+  { "id": "7", "name": "salary" },
+  { "id": "8", "name": "other" }
+]
+```
+
+</ResponseExample>

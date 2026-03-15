@@ -1,0 +1,215 @@
+---
+title: "Error handling"
+description: "HTTP status codes, error response formats, and the full list of errors returned by the Personal Finance API."
+---
+
+The Personal Finance API uses standard HTTP status codes to indicate the outcome of every request. When a request fails, the response body contains a JSON object describing the problem. Always check the status code before reading the response body.
+
+## HTTP status codes
+
+| Status code | Meaning                                                                 |
+| ----------- | ----------------------------------------------------------------------- |
+| `200`       | Request succeeded. Response body contains the requested data.           |
+| `201`       | Resource created successfully. Response body contains the new resource. |
+| `400`       | Bad request. The input is invalid or a query parameter is malformed.    |
+| `404`       | Not found. The requested resource or a filter value does not exist.     |
+| `409`       | Conflict. The request cannot be completed due to a resource conflict.   |
+
+## Error response format
+
+Most error responses use the `error` key:
+
+```json
+{
+  "error": "Description of what went wrong"
+}
+```
+
+<Warning>
+  The category create endpoint (`POST /api/categories`) uses `message` instead of `error` for validation failures. All other endpoints use `error`.
+</Warning>
+
+Validation errors (triggered by invalid request bodies) return a `400` with a parsed Zod error array in the `error` field:
+
+```json
+{
+  "error": [
+    {
+      "code": "too_small",
+      "minimum": 1,
+      "type": "number",
+      "inclusive": true,
+      "exact": false,
+      "message": "Number must be greater than or equal to 1",
+      "path": ["amount"]
+    }
+  ]
+}
+```
+
+## Error reference
+
+### Transaction errors
+
+| Scenario                                 | Status | Error message                    |
+| ---------------------------------------- | :----: | -------------------------------- |
+| Transaction ID not found                 | `404`  | `Transaction not found`          |
+| Invalid request body on create           | `400`  | Zod validation error array       |
+| Invalid request body on update           | `400`  | Zod validation error array       |
+
+#### Transaction not found — 404
+
+Returned by `GET /api/transactions/:id`, `PATCH /api/transactions/:id`, and `DELETE /api/transactions/:id` when no transaction with the given ID exists.
+
+```json
+{
+  "error": "Transaction not found"
+}
+```
+
+#### Successful delete — 200
+
+The delete endpoint returns `200` (not `204`) with a confirmation message on success:
+
+```json
+{
+  "error": "Transaction deleted done"
+}
+```
+
+<Note>
+  The `"error"` key is used in the delete success response even though it is not an error. This is an API quirk — a `200` status code means the deletion succeeded.
+</Note>
+
+### Category errors
+
+| Scenario                                      | Status | Error message                                                               |
+| --------------------------------------------- | :----: | --------------------------------------------------------------------------- |
+| Category ID not found                         | `404`  | `Category not found`                                                        |
+| Duplicate category name on create             | `409`  | `The category already exists`                                               |
+| Delete blocked — category has transactions    | `409`  | `Cannot delete category. It is currently in use by existing transactions`   |
+| Invalid request body on create                | `400`  | Zod validation error array (under `message` key)                            |
+
+#### Duplicate category — 409
+
+Returned by `POST /api/categories` when a category with the same name already exists.
+
+```json
+{
+  "error": "The category already exists"
+}
+```
+
+#### Category in use — 409
+
+Returned by `DELETE /api/categories/:id` when one or more transactions still reference the category.
+
+```json
+{
+  "error": "Cannot delete category. It is currently in use by existing transactions"
+}
+```
+
+<Warning>
+  You cannot delete a category while transactions use it. Reassign or delete those transactions first, then retry the deletion.
+</Warning>
+
+#### Category not found — 404
+
+Returned by `DELETE /api/categories/:id` when no category with the given ID exists.
+
+```json
+{
+  "error": "Category not found"
+}
+```
+
+### Query parameter validation errors
+
+These errors are returned before the controller runs. They apply to the `type`, `category`, `month`, and `year` query parameters.
+
+| Parameter  | Condition                             | Status | Error message                              |
+| ---------- | ------------------------------------- | :----: | ------------------------------------------ |
+| `type`     | Value is not `income` or `expense`    | `404`  | `Type not found`                           |
+| `category` | Value does not match a category name  | `404`  | `Category not found`                       |
+| `month`    | Value is not a number                 | `400`  | `The month must be a number`               |
+| `month`    | Value is outside `1`–`12`             | `404`  | `Invalid month. Range: 1–12`               |
+| `year`     | Value is not a number                 | `400`  | `The year must be a number`                |
+| `year`     | Value is outside the available range  | `400`  | `Invalid year. Available range: {min}–{max}` |
+
+#### Invalid type — 404
+
+```json
+{
+  "error": "Type not found"
+}
+```
+
+#### Invalid category — 404
+
+```json
+{
+  "error": "Category not found"
+}
+```
+
+#### Non-numeric month — 400
+
+```json
+{
+  "error": "The month must be a number"
+}
+```
+
+#### Month out of range — 404
+
+```json
+{
+  "error": "Invalid month. Range: 1–12"
+}
+```
+
+#### Non-numeric year — 400
+
+```json
+{
+  "error": "The year must be a number"
+}
+```
+
+#### Year out of range — 400
+
+```json
+{
+  "error": "Invalid year. Available range: 2023–2024"
+}
+```
+
+<Note>
+  The year range in the error message is dynamic. It reflects the minimum and maximum years present in your actual transaction data.
+</Note>
+
+## Practical tips
+
+**Always check the status code first.** Do not assume a response body contains data — a `404` or `409` body contains an error description, not a resource.
+
+**Handle 400 errors carefully.** Validation errors return an array of objects, not a plain string. Parse the `error` field as an array when the status is `400`.
+
+**Watch for the `message` key.** Validation failures from `POST /api/categories` return `{ "message": [...] }` instead of `{ "error": [...] }`. If you share error-handling logic across endpoints, account for both keys.
+
+**Treat 200 on delete as success.** The delete transaction endpoint returns `200` with `{ "error": "Transaction deleted done" }`. Despite the key name, a `200` status means the operation succeeded.
+
+<CardGroup cols={2}>
+  <Card title="Filtering" icon="filter" href="/guides/filtering">
+    Learn how query parameter filters work and which values they accept.
+  </Card>
+  <Card title="Transactions" icon="arrow-right-arrow-left" href="/concepts/transactions">
+    See the transaction data model and field constraints.
+  </Card>
+  <Card title="Categories" icon="tags" href="/concepts/categories">
+    Understand category lifecycle and deletion rules.
+  </Card>
+  <Card title="API reference" icon="book" href="/api-reference/transactions/list">
+    Full endpoint reference with request and response schemas.
+  </Card>
+</CardGroup>

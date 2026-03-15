@@ -1,0 +1,62 @@
+---
+title: "Get category"
+description: "Retrieve a single category by its ID."
+---
+
+Returns a single category object matching the given ID.
+
+## Request
+
+```bash
+GET /api/categories/:id
+```
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The unique identifier of the category to retrieve.
+</ParamField>
+
+## Response
+
+Returns the matching category object.
+
+<ResponseField name="id" type="string">
+  Unique identifier for the category.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Human-readable category name.
+</ResponseField>
+
+## Errors
+
+| Status | Description |
+| ------ | ----------- |
+| `404`  | No category exists with the given ID. |
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url https://api.example.com/api/categories/3
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "id": "3",
+  "name": "entertainment"
+}
+```
+
+```json 404
+{
+  "error": "Category not found"
+}
+```
+
+</ResponseExample>

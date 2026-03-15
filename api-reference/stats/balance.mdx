@@ -1,0 +1,81 @@
+---
+title: "Get balance"
+description: "Retrieve the total income, expenses, and net balance for a given period."
+---
+
+Returns the aggregated income, expense, and net balance across all transactions matching the given filters. Use the `month` and `year` parameters to scope the result to a specific period.
+
+## Endpoint
+
+```
+GET /api/stats/balance
+```
+
+## Query parameters
+
+<ParamField query="month" type="integer">
+  Filter by month. Must be an integer between `1` (January) and `12` (December).
+</ParamField>
+
+<ParamField query="year" type="integer">
+  Filter by year. Must be within the range of years present in existing transactions.
+</ParamField>
+
+## Response
+
+Returns a balance object, or `null` if no transactions match the filters.
+
+<ResponseField name="income" type="number" required>
+  Total income for the period.
+</ResponseField>
+
+<ResponseField name="expense" type="number" required>
+  Total expenses for the period.
+</ResponseField>
+
+<ResponseField name="balance" type="number" required>
+  Net balance. Calculated as `income − expense`.
+</ResponseField>
+
+<Note>
+  Returns `null` when no transactions match the provided filters.
+</Note>
+
+## Error responses
+
+| Status | Condition |
+|--------|-----------|
+| `400`  | `month` or `year` is not a numeric value |
+| `404`  | `month` is outside the range 1–12 |
+
+## Examples
+
+<RequestExample>
+
+```bash With filters
+curl --request GET \
+  --url 'http://localhost:3000/api/stats/balance?month=3&year=2024'
+```
+
+```bash Without filters
+curl --request GET \
+  --url 'http://localhost:3000/api/stats/balance'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "income": 5000.00,
+  "expense": 2300.50,
+  "balance": 2699.50
+}
+```
+
+```json 200 (no transactions)
+null
+```
+
+</ResponseExample>

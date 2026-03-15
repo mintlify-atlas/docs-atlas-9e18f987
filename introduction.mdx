@@ -1,0 +1,68 @@
+---
+title: "Introduction"
+description: "A REST API built with Node.js and Express for managing income and expense transactions with financial statistics."
+---
+
+## What is Personal Finance API?
+
+Personal Finance API is a lightweight REST API that helps you track your financial life. Built with **Node.js**, **Express 5**, and **Zod** for runtime validation, it gives you everything you need to record transactions, organize spending by category, and generate clear financial statistics.
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Get the API running locally in under 5 minutes
+  </Card>
+  <Card title="Transactions" icon="arrow-right-arrow-left" href="/concepts/transactions">
+    Learn how income and expense transactions work
+  </Card>
+  <Card title="Statistics" icon="chart-bar" href="/concepts/statistics">
+    Understand balance, monthly summaries, and category breakdowns
+  </Card>
+  <Card title="API Reference" icon="code" href="/api-reference/transactions/list">
+    Explore every endpoint with request and response details
+  </Card>
+</CardGroup>
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Transaction management" icon="list-check">
+    Full CRUD for income and expense records with automatic UUID generation and Zod validation.
+  </Card>
+  <Card title="Flexible filtering" icon="filter">
+    Filter any endpoint by `type`, `category`, `month`, and `year` to slice your data any way you need.
+  </Card>
+  <Card title="Financial statistics" icon="chart-line">
+    Balance totals, monthly comparisons with percentage change, and category breakdowns out of the box.
+  </Card>
+  <Card title="Category management" icon="tags">
+    Create, rename, and delete spending categories. The API prevents deletion of categories in use.
+  </Card>
+</CardGroup>
+
+## API overview
+
+The API exposes three resource groups under the `/api` prefix:
+
+| Resource | Base path | Description |
+|---|---|---|
+| Transactions | `/api/transactions` | Record and query income and expenses |
+| Statistics | `/api/stats` | Aggregated financial reports |
+| Categories | `/api/categories` | Manage spending categories |
+
+## Tech stack
+
+| Component | Technology |
+|---|---|
+| Runtime | Node.js (ESM) |
+| Framework | Express 5 |
+| Validation | Zod 4 |
+| CORS | `cors` package with configurable origins |
+| Environment | `dotenv` |
+
+## Data storage
+
+The API uses in-memory storage backed by JSON files (`transaction.json` and `categories.json`). All data persists for the lifetime of the process. This makes it ideal for local development, prototyping, and learning projects.
+
+<Note>
+  Because data lives in memory, restarting the server resets all transactions to the seed data in `transaction.json`. For production persistence, the model layer can be swapped for a database adapter.
+</Note>
